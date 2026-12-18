@@ -410,9 +410,8 @@ syncDesktopSnow();
 widerScene.addEventListener('change',syncDesktopSnow);
 reduced.addEventListener('change',syncDesktopSnow);
 const soundtrack=$('soundtrack');
-let musicStarted=false;
 const syncAudio=()=>{
- if(!musicStarted || document.hidden || !document.hasFocus()){
+ if(document.hidden || !document.hasFocus()){
   soundtrack.pause();
  }else if(soundtrack.paused){
   soundtrack.play().catch(()=>{});
@@ -424,6 +423,11 @@ window.addEventListener('focus',syncAudio);
 window.addEventListener('pagehide',()=>soundtrack.pause());
 window.addEventListener('pageshow',syncAudio);
 soundtrack.volume=1; // The local soundtrack is already normalized to a quiet background level.
+// Try the opening soundtrack now; browsers that block audio retry on user interaction.
+document.addEventListener('pointerup',syncAudio,{passive:true});
+document.addEventListener('click',syncAudio);
+document.addEventListener('keydown',syncAudio);
+syncAudio();
 const replies=[
  ['Вот и первая ветка! Топ-топ, идём выше.','stomp'],
  ['Помашу тебе с ветки. Ты уже видишь новые огоньки?','wave'],
@@ -484,7 +488,7 @@ function render(){
 }
 function start(){
  if(state!=='intro')return;
- musicStarted=true;syncAudio();
+ syncAudio();
  cheer('Начинаем с нижней ветки!');
  a=[];index=0;busy=false;activeResult=null;syncMarks();show('travel');
  camera(1.2,.5,.5,.49);
@@ -517,7 +521,7 @@ function reveal(){
 $('begin').onclick=start;
 $('back').onclick=()=>{if(index>0&&!busy){index--;render();}};
 $('star-choice').onclick=reveal;
-$('restart').onclick=()=>{musicStarted=false;soundtrack.pause();soundtrack.currentTime=0;a=[];index=0;busy=false;show('intro');syncMarks();camera(1);focus('begin');};
+$('restart').onclick=()=>{a=[];index=0;busy=false;show('intro');syncMarks();camera(1);focus('begin');};
 function fitPostcard(){
  if(state!=='result')return;
  const view=$('result'),letter=view.querySelector('.letter'),content=$('prediction');
